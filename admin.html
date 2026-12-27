@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>TAJIM GLORY | Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#29364b;--text:#edf3ff;--muted:#9aa9c0;--accent:#8065ff;--cyan:#35d6cf;--red:#ff8e8e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+main{width:min(1050px,100%);margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#8065ff,#35d6cf);font-weight:900}.muted{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.card h2{font-size:18px;margin:0 0 8px}label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--text);font:inherit}button{border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:white;font-weight:750;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#263247}.danger{color:var(--red)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row button{margin-top:14px}.status{margin-top:12px;min-height:22px;color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:15px;background:#0d1524;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:25px;margin-top:5px}.table-wrap{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}.hidden{display:none!important}.warning{border-left:3px solid #e7bd58;padding:10px 12px;background:#252113;border-radius:8px;color:#e9d9a9;font-size:13px;margin-top:14px}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 9px;font-size:12px;color:var(--cyan)}
+@media(max-width:600px){main{padding:16px 12px}.card{padding:16px}.stats{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.top .muted{max-width:180px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo">TG</div><div><strong>TAJIM GLORY</strong><div class="muted">Admin Control Center</div></div></div>
+    <span class="pill" id="health">Checking API…</span>
+  </header>
+
+  <section class="card" id="loginCard">
+    <h2>Admin Login</h2>
+    <div class="muted">Backend-এর Admin Key দিয়ে অনুমোদিত Admin হিসেবে প্রবেশ করো।</div>
+    <label for="adminKey">ADMIN KEY</label>
+    <input id="adminKey" type="password" autocomplete="off" placeholder="তোমার Admin Key এখানে লিখো">
+    <div class="row"><button id="loginBtn">Login & Load Users</button></div>
+    <div class="status" id="loginStatus" role="status"></div>
+    <div class="warning">Admin Key কাউকে পাঠাবে না, HTML ফাইলে লিখবে না, এবং shared/public device-এ ব্যবহার শেষে Logout করবে। এই পেজ Key সংরক্ষণ করে না।</div>
+  </section>
+
+  <section class="hidden" id="dashboard">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:8px 0 2px">Dashboard Overview</h2><div class="muted">Backend থেকে পাওয়া তথ্য</div></div>
+      <div class="row"><button class="secondary" id="refreshBtn">Refresh</button><button class="secondary" id="logoutBtn">Logout</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="muted">Total Users</span><strong id="userCount">—</strong></div>
+      <div class="stat"><span class="muted">API Status</span><strong id="apiStatus">—</strong></div>
+      <div class="stat"><span class="muted">Last Updated</span><strong id="updatedAt" style="font-size:15px">—</strong></div>
+    </div>
+    <section class="card">
+      <h2>Users</h2>
+      <div class="muted">শুধু Backend যে User তথ্য অনুমতি দিয়ে ফেরত পাঠায়, সেগুলো এখানে দেখা যাবে।</div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Credits</th><th>Other Details</th></tr></thead><tbody id="usersBody"><tr><td colspan="4">এখনো তথ্য লোড হয়নি।</td></tr></tbody></table></div>
+      <div class="status" id="dataStatus" role="status"></div>
+    </section>
+  </section>
+  <p class="muted" style="text-align:center;margin-top:24px">TAJIM GLORY · Admin interface</p>
+</main>
+<script>
+'use strict';
+const API='https://tajim-glory-backend-1.onrender.com';
+const $=id=>document.getElementById(id);
+let adminKey='';
+
+async function checkHealth(){
+  try{
+    const r=await fetch(API+'/health');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    $('health').textContent='API Online';
+  }catch(e){$('health').textContent='API Unavailable';}
+}
+function getUsers(payload){
+  if(Array.isArray(payload)) return payload;
+  if(payload && Array.isArray(payload.users)) return payload.users;
+  if(payload && Array.isArray(payload.items)) return payload.items;
+  if(payload && Array.isArray(payload.data)) return payload.data;
+  return null;
+}
+function cell(value){
+  const td=document.createElement('td');
+  td.textContent=value===null||value===undefined?'—':String(value);
+  return td;
+}
+function renderUsers(payload){
+  const users=getUsers(payload);
+  const body=$('usersBody');
+  body.replaceChildren();
+  if(!users){
+    body.appendChild(cell('API response format not recognized.'));
+    return false;
+  }
+  $('userCount').textContent=users.length;
+  if(!users.length){
+    const tr=document.createElement('tr'),td=cell('কোনো User পাওয়া যায়নি।');
+    td.colSpan=4;tr.appendChild(td);body.appendChild(tr);return true;
+  }
+  users.forEach(user=>{
+    const tr=document.createElement('tr');
+    tr.appendChild(cell(user.id));
+    tr.appendChild(cell(user.username));
+    tr.appendChild(cell(user.credits));
+    const known=new Set(['id','username','credits']);
+    const extra=Object.entries(user||{}).filter(([k])=>!known.has(k)).map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):String(v))).join(' · ');
+    tr.appendChild(cell(extra||'—'));
+    body.appendChild(tr);
+  });
+  return true;
+}
+async function loadUsers(){
+  $('refreshBtn').disabled=true;
+  $('dataStatus').textContent='তথ্য লোড হচ্ছে…';
+  try{
+    const response=await fetch(API+'/admin/users',{
+      method:'GET',
+      headers:{'X-Admin-Key':adminKey,'Accept':'application/json'}
+    });
+    const raw=await response.text();
+    let data;try{data=JSON.parse(raw)}catch{data={detail:raw}};
+    if(!response.ok){
+      if(response.status===401||response.status===403) throw new Error('Admin access denied. Key বা server permission পরীক্ষা করো।');
+      throw new Error(data.detail||data.message||('HTTP '+response.status));
+    }
+    const ok=renderUsers(data);
+    if(!ok) throw new Error('Users API response format প্রত্যাশিত নয়। /docs-এ response schema দেখো।');
+    $('apiStatus').textContent='Online';
+    $('updatedAt').textContent=new Date().toLocaleTimeString();
+    $('dataStatus').textContent='তথ্য সফলভাবে লোড হয়েছে।';
+    $('loginCard').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+  }catch(e){
+    $('loginStatus').textContent=e.message;
+    $('dataStatus').textContent=e.message;
+  }finally{$('refreshBtn').disabled=false;}
+}
+$('loginBtn').addEventListener('click',async()=>{
+  adminKey=$('adminKey').value.trim();
+  if(!adminKey){$('loginStatus').textContent='Admin Key লিখো।';return;}
+  $('loginBtn').disabled=true;
+  await loadUsers();
+  $('loginBtn').disabled=false;
+});
+$('refreshBtn').addEventListener('click',loadUsers);
+$('logoutBtn').addEventListener('click',()=>{
+  adminKey='';
+  $('adminKey').value='';
+  $('dashboard').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+  $('loginStatus').textContent='Logout হয়েছে।';
+  $('usersBody').replaceChildren();
+  $('userCount').textContent='—';
+});
+checkHealth();
+</script>
+</body>
+</html>
