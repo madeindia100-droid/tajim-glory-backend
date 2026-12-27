@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d0b">
+<title>TAJIM GLORY</title>
+<style>
+:root{--bg:#0b0c0a;--panel:#151612;--panel2:#20211b;--gold:#e7c66b;--gold2:#c79e3d;--muted:#a7a79e;--line:#303129;--white:#f5f3eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif;padding-bottom:95px}
+header{padding:22px 18px 18px;border-bottom:1px solid #282922;background:linear-gradient(120deg,#11130f,#090a08)}
+.brandrow{display:flex;align-items:center;gap:12px}.logo{width:54px;height:54px;border:1px solid #8b753c;border-radius:16px;display:grid;place-items:center;color:var(--gold);font-size:26px;background:#1d1b12}
+.brand{font-weight:900;font-size:21px;letter-spacing:.6px}.pro{border:1px solid #655b39;background:#242318;border-radius:22px;padding:7px 12px;color:var(--gold);font-size:12px;font-weight:800}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}.credits{background:#24241d;border:1px solid #494330;padding:10px 14px;border-radius:25px;font-size:13px;font-weight:800}.avatar{width:42px;height:42px;border-radius:50%;border:1px solid #5b543d;display:grid;place-items:center;color:var(--gold)}
+main{max-width:720px;margin:auto;padding:18px 16px 30px}.card{background:linear-gradient(145deg,#171813,#10110e);border:1px solid var(--line);border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 10px 30px #0004}
+.buy{display:flex;align-items:center;gap:15px;cursor:pointer}.tile{width:54px;height:54px;flex:none;border-radius:15px;background:#292a23;display:grid;place-items:center;font-size:25px}.buy h2,.sectionhead{font-size:19px;margin:0 0 5px}.buy p{margin:0;color:#c2c0b5;font-size:14px}.chev{margin-left:auto;color:#aaa;font-size:22px}
+.sectionhead{font-size:21px;font-weight:850;margin-bottom:18px}.stepper{display:flex;align-items:center;justify-content:space-between;background:#282922;border:1px solid #49483c;border-radius:30px;padding:9px;margin:20px 0 25px;gap:5px}.step{display:flex;align-items:center;gap:7px;color:#aaa;font-size:12px;font-weight:700;white-space:nowrap}.step b{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#171812;color:#ddd}.step.active{color:#fff}.step.active b{background:#f0ead8;color:#171812}.intro{font-size:14px;color:#b9b8af;line-height:1.5;margin:0 10px 25px}
+label{display:block;color:#aaa99f;font-size:13px;font-weight:800;letter-spacing:1px;margin:20px 0 10px}input,select{width:100%;background:#0d0e0b;color:#f3f1e9;border:1px solid #33342c;border-radius:16px;padding:19px 17px;font-size:17px;outline:none}input:focus,select:focus{border-color:var(--gold2)}select{appearance:auto}
+.note{margin-top:24px;background:#1d1e18;border:1px solid #34352b;border-radius:18px;padding:17px;color:#b8b7ac;font-size:14px;line-height:1.5}.cost{display:inline-block;margin-top:12px;padding:7px 13px;background:#393322;border:1px solid #675833;color:#f0d78b;border-radius:12px;font-weight:800}
+.goldbtn{width:100%;border:0;border-radius:17px;padding:19px;margin-top:23px;background:linear-gradient(100deg,#f0d982,#d4a941);color:#15130b;font-size:17px;font-weight:950;letter-spacing:.5px;box-shadow:0 8px 24px #c99e3830;cursor:pointer}.goldbtn:active{transform:scale(.99)}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.guilditem{padding:15px;border:1px solid var(--line);border-radius:15px;margin-top:10px;background:#11120f}.tabs{position:fixed;bottom:0;left:0;right:0;background:#10110e;border-top:1px solid #34352d;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}.tab{flex:1;text-align:center;color:#aaa99f;font-size:12px;font-weight:700;padding:9px 4px;cursor:pointer;border-radius:14px}.tab span{display:block;font-size:23px;margin-bottom:3px}.tab.active{background:#292a23;color:#fff;border:1px solid #4a493e}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#292a23;border:1px solid #6d603a;color:#f4e4ae;border-radius:14px;padding:12px 16px;z-index:9;max-width:90%;font-size:13px;box-shadow:0 8px 24px #0008}
+.pack{border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+@media(min-width:600px){header{padding-left:max(22px,calc((100% - 680px)/2));padding-right:max(22px,calc((100% - 680px)/2))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brandrow"><div class="logo">♛</div><div class="brand">TAJIM GLORY</div><div class="pro">♛ PRO</div></div>
+ <div class="topline"><div class="credits">🪙 <span id="creditCount">0</span> credits</div><div class="avatar">T</div></div>
+</header>
+<main>
+ <section id="homePage">
+  <div class="card buy" onclick="toggleBuy()"><div class="tile">🛒</div><div><h2>Buy Credits</h2><p>Basic $1.00 &nbsp; Premium $20.00</p></div><div class="chev">⌄</div></div>
+  <div id="buyPanel" class="card hidden"><h2 class="sectionhead">Credit Packages</h2><div class="pack"><div><b>Basic</b><div class="muted">Payment integration not connected</div></div><b>$1.00</b></div><div class="pack"><div><b>Premium</b><div class="muted">Payment integration not connected</div></div><b>$20.00</b></div><p class="muted">Purchases are disabled until a verified payment provider is connected.</p></div>
+  <div class="card">
+   <h2 class="sectionhead">⚡ Launch New Guild</h2>
+   <div class="stepper"><div class="step active"><b>01</b>Guild details</div><div class="step"><b>02</b>Bot setup</div><div class="step"><b>03</b>Launch</div></div>
+   <p class="intro">Choose your region, enter the clan ID, then set your bot count.</p>
+   <label for="region">🌐 REGION</label><select id="region"><option value="BD">BD - Bangladesh</option><option value="IND">IND - India</option><option value="SG">SG - Singapore</option><option value="BR">BR - Brazil</option></select>
+   <label for="clan">♟ CLAN ID</label><input id="clan" inputmode="numeric" maxlength="20" placeholder="Enter guild ID (e.g. 3101807266)">
+   <label for="squad">♟ SQUAD SIZE</label><select id="squad"><option value="4">4 Bots (Full Squad)</option><option value="2">2 Bots</option><option value="1">1 Bot</option></select>
+   <div class="note">🛡 Isolated bot squads run independently in parallel.<br><span class="cost">Cost: <span id="cost">4</span> credits</span></div>
+   <button class="goldbtn" onclick="launchGuild()">⚡ LAUNCH GUILD</button>
+   <p class="muted" id="launchStatus">Backend connection is not yet configured. Launch is safely disabled until API routes are confirmed.</p>
+  </div>
+  <div class="card"><h2 class="sectionhead">My Guilds</h2><div id="guildList" class="muted">No guild records yet.</div></div>
+ </section>
+ <section id="historyPage" class="hidden"><div class="card"><h2 class="sectionhead">History</h2><p class="muted">Your activity history will appear here after the backend is connected.</p></div></section>
+ <section id="accountPage" class="hidden"><div class="card"><h2 class="sectionhead">Account</h2><p>TAJIM GLORY</p><p class="muted">Account login, profile and security settings will be added after backend authentication is configured.</p></div></section>
+</main>
+<nav class="tabs"><div class="tab active" onclick="showPage('homePage',this)"><span>⌂</span>Home</div><div class="tab" onclick="showPage('historyPage',this)"><span>◴</span>History</div><div class="tab" onclick="showPage('accountPage',this)"><span>♟</span>Account</div></nav>
+<script>
+const API_BASE = ""; // Add the confirmed backend URL after checking its API routes.
+const $ = id => document.getElementById(id);
+function toast(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function toggleBuy(){$('buyPanel').classList.toggle('hidden')}
+function showPage(id,el){['homePage','historyPage','accountPage'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+$('squad').addEventListener('change',()=> $('cost').textContent=$('squad').value);
+function launchGuild(){
+ const clan=$('clan').value.trim();
+ if(!/^[0-9]{5,20}$/.test(clan)){toast('Please enter a valid numeric Clan ID.');return}
+ toast('Guild launch is not enabled yet. Backend API routes must be verified first.');
+}
+</script>
+</body>
+</html>
