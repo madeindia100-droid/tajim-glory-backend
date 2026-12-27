@@ -4,9 +4,17 @@ import secrets
 import hashlib
 from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="TAJIM GLORY API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://madeindia100-droid.github.io"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 DB = os.getenv("DB_PATH", "tajim_glory.db")
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
